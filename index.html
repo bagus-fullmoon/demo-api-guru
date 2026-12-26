@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Soal Matematika Mini</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 680px;
+      margin: 40px auto;
+      padding: 0 16px;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .card {
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+    h1 { margin-top: 0; font-size: 1.4rem; }
+    input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      font-size: 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin: 12px 0;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+    #hasil {
+      margin-top: 20px;
+      padding: 16px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      min-height: 48px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Generator Soal Matematika Mini</h1>
+    <p>Contoh aplikasi web dengan <em>API key</em> Gemini yang disimpan aman di <em>backend</em>.</p>
+
+    <input
+      type="text"
+      id="topik"
+      placeholder="Contoh: Persamaan kuadrat kelas X, 2 soal mudah"
+    />
+    <button id="btnBuat">Buat Soal</button>
+
+    <div id="hasil">Hasil soal akan muncul di sini...</div>
+  </div>
+
+  <script>
+    const inputTopik = document.getElementById("topik");
+    const btnBuat = document.getElementById("btnBuat");
+    const hasilEl = document.getElementById("hasil");
+
+    btnBuat.addEventListener("click", async () => {
+      const topik = inputTopik.value.trim();
+      if (!topik) {
+        hasilEl.textContent = "Isi topik matematika terlebih dahulu ya.";
+        return;
+      }
+
+      btnBuat.disabled = true;
+      hasilEl.textContent = "Sedang menghubungi AI melalui backend...";
+
+      try {
+        const res = await fetch("/api/buat-soal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topik })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          hasilEl.textContent = "Terjadi kesalahan: " + (data.error || res.status);
+          return;
+        }
+
+        hasilEl.textContent = data.hasil || "Tidak ada jawaban dari AI.";
+      } catch (err) {
+        hasilEl.textContent = "Gagal terhubung ke server: " + err.message;
+      } finally {
+        btnBuat.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
