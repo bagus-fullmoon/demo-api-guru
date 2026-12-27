@@ -23,7 +23,10 @@ export default async (req) => {
     return Response.json({ error: "Topik tidak boleh kosong." }, { status: 400 });
   }
 
-  const prompt = `Kamu adalah guru matematika SMA. Buatkan soal singkat sesuai permintaan berikut dalam bahasa Indonesia yang rapi beserta pembahasan ringkasnya:\n\n${topik}`;
+  const prompt = `Kamu adalah guru matematika SMA. Buatkan soal singkat sesuai permintaan berikut dalam bahasa Indonesia beserta pembahasan sangat ringkas:\n\n${topik}`;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
 
   try {
     const response = await fetch(
@@ -35,10 +38,11 @@ export default async (req) => {
           "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          model: "gemini-4-hydrogen",
+          model: "GANTI_DENGAN_MODEL_ID_CEPAT",
           input: prompt,
           store: false
-        })
+        }),
+        signal: controller.signal
       }
     );
 
@@ -63,10 +67,18 @@ export default async (req) => {
 
     return Response.json({ hasil: hasil || "Model tidak mengembalikan teks." });
   } catch (err) {
+    if (err.name === "AbortError") {
+      return Response.json(
+        { error: "Server AI sedang lambat atau sibuk. Silakan klik Buat Soal lagi sebentar lagi." },
+        { status: 504 }
+      );
+    }
     return Response.json(
       { error: "Gagal menghubungi Gemini API: " + err.message },
       { status: 500 }
     );
+  } finally {
+    clearTimeout(timer);
   }
 };
 
