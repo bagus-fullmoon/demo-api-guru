@@ -38,7 +38,7 @@ export default async (req) => {
           "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          model: "GANTI_DENGAN_MODEL_ID_CEPAT",
+          model: "gemini-3.8-flash",
           input: prompt,
           store: false
         }),
